@@ -28,15 +28,17 @@ declare module "next/link" {
 
 declare module "next/image" {
   import type { ImgHTMLAttributes } from "react";
-  export default function Image(
-    props: ImgHTMLAttributes<HTMLImageElement> & {
-      src: string;
-      alt: string;
-      width?: number;
-      height?: number;
-      priority?: boolean;
-      fill?: boolean;
-    },
-  ): JSX.Element;
+  export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+    priority?: boolean;
+    fill?: boolean;
+    quality?: number;
+    unoptimized?: boolean;
+  }
+  export function getImageProps(props: ImageProps): { props: ImgHTMLAttributes<HTMLImageElement> };
+  export default function Image(props: ImageProps): JSX.Element;
 }
 

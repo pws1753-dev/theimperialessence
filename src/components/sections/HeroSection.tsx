@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteData } from "@/data/siteData";
@@ -12,38 +12,49 @@ export function HeroSection() {
   const desktopBannerImage = siteData.heroBanners.desktop[0].image;
   const mobileBannerImage = siteData.heroBanners.mobile[0].image;
 
+  const {
+    props: { srcSet: desktopSrcSet },
+  } = getImageProps({
+    alt: "Imperial Essence Trading LLC Luxury Banner",
+    fill: true,
+    sizes: "100vw",
+    quality: 80,
+    src: desktopBannerImage,
+  });
+
+  const {
+    props: { srcSet: mobileSrcSet, ...mobileRest },
+  } = getImageProps({
+    alt: "Imperial Essence Trading LLC Luxury Banner",
+    fill: true,
+    sizes: "100vw",
+    quality: 80,
+    src: mobileBannerImage,
+  });
+
   return (
     <section className="relative w-full overflow-hidden bg-[#fffdf7] pt-20 text-[#1f190f] sm:min-h-[80vh] sm:justify-between lg:min-h-[90vh] lg:pt-24 flex flex-col">
       
       {/* Background Banner Image Container */}
-      <div className="absolute inset-x-0 top-20 z-0 h-[125vw] sm:inset-0 sm:h-auto">
-        
-        {/* Desktop Single Banner Image */}
-        <div className="hidden sm:block relative h-full w-full">
-          <Image
-            src={desktopBannerImage}
+      <div className="absolute inset-x-0 top-20 z-0 h-[125vw] sm:inset-0 sm:h-auto bg-[#fffdf7]">
+        <picture className="block relative h-full w-full">
+          <source media="(min-width: 640px)" srcSet={desktopSrcSet} sizes="100vw" />
+          <source srcSet={mobileSrcSet} sizes="100vw" />
+          <img
+            {...mobileRest}
             alt="Imperial Essence Trading LLC Luxury Banner"
-            fill
-            priority
-            className="object-cover object-right filter brightness-[0.96] contrast-[1.02]"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-top sm:object-right filter brightness-[0.98] sm:brightness-[0.96] contrast-[1.02]"
           />
-          {/* Strong Left-to-Right White Gradient Vignette for Text Area */}
-          <div className="absolute inset-y-0 left-0 w-full sm:w-3/4 lg:w-3/5 bg-gradient-to-r from-white via-white/95 to-transparent pointer-events-none" />
-        </div>
+        </picture>
 
-        {/* Mobile Single Banner Image */}
-        <div className="block sm:hidden relative h-full w-full bg-[#fffdf7]">
-          <Image
-            src={mobileBannerImage}
-            alt="Imperial Essence Trading LLC Luxury Banner Mobile"
-            fill
-            priority
-            className="object-cover object-top filter brightness-[0.98] contrast-[1.02]"
-          />
-          {/* Smooth 50% Top Merging Soft Overlay - Natural Fade */}
-          <div className="absolute top-0 left-0 w-full h-[50%] bg-gradient-to-b from-white/95 via-white/60 to-transparent pointer-events-none" />
-        </div>
+        {/* Desktop: Strong Left-to-Right White Gradient Vignette for Text Area */}
+        <div className="hidden sm:block absolute inset-y-0 left-0 w-full sm:w-3/4 lg:w-3/5 bg-gradient-to-r from-white via-white/95 to-transparent pointer-events-none" />
 
+        {/* Mobile: Smooth 50% Top Merging Soft Overlay - Natural Fade */}
+        <div className="block sm:hidden absolute top-0 left-0 w-full h-[50%] bg-gradient-to-b from-white/95 via-white/60 to-transparent pointer-events-none" />
       </div>
 
       {/* Hero Content Container */}

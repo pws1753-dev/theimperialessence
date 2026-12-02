@@ -1,7 +1,6 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { ARABIC_EXTRA } from "@/data/arabicExtra";
 
 export type Language = "en" | "ar";
 
@@ -174,9 +173,6 @@ const ARABIC_BASE: Record<string, string> = {
   "Send Wholesale Inquiry": "إرسال استفسار الجملة",
 };
 
-// Base entries plus the generated set covering siteData and section copy.
-const ARABIC_DICTIONARY: Record<string, string> = { ...ARABIC_BASE, ...ARABIC_EXTRA };
-
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -187,6 +183,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
+  const [extraDict, setExtraDict] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
     try {
@@ -199,6 +196,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       // Ignore localStorage errors
     }
   }, []);
+
+  useEffect(() => {
+    if (language === "ar" && !extraDict) {
+      import("@/data/arabicExtra")
+        .then((mod) => setExtraDict(mod.ARABIC_EXTRA))
+        .catch(() => {});
+    }
+  }, [language, extraDict]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
@@ -213,8 +218,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const t = (enText: string, esText?: string, arText?: string) => {
     if (language === "ar") {
       if (arText) return arText;
-      if (ARABIC_DICTIONARY[enText]) return ARABIC_DICTIONARY[enText];
-      if (esText && ARABIC_DICTIONARY[esText]) return ARABIC_DICTIONARY[esText];
+      if (extraDict?.[enText]) return extraDict[enText];
+      if (ARABIC_BASE[enText]) return ARABIC_BASE[enText];
+      if (esText && extraDict?.[esText]) return extraDict[esText];
+      if (esText && ARABIC_BASE[esText]) return ARABIC_BASE[esText];
       return enText;
     }
     return enText;

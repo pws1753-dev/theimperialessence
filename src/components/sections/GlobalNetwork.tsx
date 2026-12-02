@@ -2,23 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteData } from "@/data/siteData";
+import { WorldMap } from "@/components/ui/WorldMap";
 import { Truck, Ship, Plane, Globe, ArrowRight, Sparkles, MapPin, CheckCircle2 } from "lucide-react";
-
-// Dynamic import for 21st.dev animated WorldMap component
-const WorldMap = dynamic(
-  () => import("@/components/ui/WorldMap").then((mod) => mod.WorldMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-full min-h-[380px] rounded-3xl bg-[#faf4e6]/50 border border-[#d4af37]/30 flex items-center justify-center text-[#8a640f] text-xs font-bold animate-pulse">
-        Loading interactive global map...
-      </div>
-    )
-  }
-);
 
 export function GlobalNetwork({ compact = false }: { compact?: boolean }) {
   const { t } = useLanguage();

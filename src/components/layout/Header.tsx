@@ -23,10 +23,21 @@ export function Header() {
   const navTextClass = scrolled || isHome ? "text-[#2c2214]" : "text-white";
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 20);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const next = window.scrollY > 20;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    rafId = requestAnimationFrame(update);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const navLinks = [
@@ -70,7 +81,7 @@ export function Header() {
               alt="Imperial Essence Trading LLC Logo"
               width={160}
               height={65}
-              priority
+              loading="eager"
               className="h-16 w-auto object-contain sm:h-16 lg:h-[5.25rem] filter drop-shadow-[0_1px_4px_rgba(212,175,55,0.2)]"
             />
           </div>

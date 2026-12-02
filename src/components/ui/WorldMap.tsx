@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useRef, useMemo } from "react";
-import { motion } from "framer-motion";
-import DottedMap from "dotted-map";
+import React from "react";
 import Image from "next/image";
 
 interface MapProps {
@@ -19,23 +17,7 @@ export function WorldMap({
   lineColor = "#D4AF37",
   theme = "light"
 }: MapProps) {
-  const svgRef = useRef<SVGSVGElement>(null);
   const isDark = theme === "dark";
-
-  // Generate dotted map SVG safely inside useMemo
-  const svgMap = useMemo(() => {
-    try {
-      const map = new DottedMap({ height: 100, grid: "diagonal" });
-      return map.getSVG({
-        radius: 0.22,
-        color: isDark ? "#FFFFFF35" : "#b8860b30",
-        shape: "circle",
-        backgroundColor: isDark ? "#1f190f" : "#FFFFFF",
-      });
-    } catch {
-      return "";
-    }
-  }, [isDark]);
 
   const projectPoint = (lat: number, lng: number) => {
     const x = (lng + 180) * (800 / 360);
@@ -54,22 +36,18 @@ export function WorldMap({
 
   return (
     <div className={`w-full h-full min-h-[380px] lg:min-h-[460px] rounded-3xl relative overflow-hidden font-sans border ${isDark ? 'border-white/15 bg-[#1f190f]' : 'border-[#d4af37]/35 bg-white'} shadow-sm flex items-center justify-center`}>
-      {/* Map SVG background */}
-      {svgMap ? (
-        <Image
-          src={`data:image/svg+xml;utf8,${encodeURIComponent(svgMap)}`}
-          className="h-full w-full [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none object-cover"
-          alt="Imperial Essence Trading LLC Global Trade Routes"
-          height={400}
-          width={800}
-          draggable={false}
-        />
-      ) : (
-        <div className="w-full h-full bg-amber-50/50" />
-      )}
+      {/* Pre-generated static dotted world map */}
+      <Image
+        src={isDark ? "/images/world-map-dark.webp" : "/images/world-map-light.webp"}
+        className="h-full w-full [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none object-cover"
+        alt="Imperial Essence Trading LLC Global Trade Routes"
+        height={400}
+        width={800}
+        sizes="(max-width: 1280px) 100vw, 1180px"
+        draggable={false}
+      />
 
       <svg
-        ref={svgRef}
         viewBox="0 0 800 400"
         className="w-full h-full absolute inset-0 pointer-events-none select-none"
       >
@@ -87,21 +65,16 @@ export function WorldMap({
           const endPoint = projectPoint(dot.end.lat, dot.end.lng);
           return (
             <g key={`path-group-${i}`}>
-              <motion.path
+              <path
                 d={createCurvedPath(startPoint, endPoint)}
                 fill="none"
                 stroke="url(#trade-path-gradient-gold)"
                 strokeWidth="2.5"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{
-                  duration: 2,
-                  delay: 0.3 * i,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  repeatDelay: 1,
-                  ease: "easeInOut",
-                }}
+                pathLength={1}
+                strokeDasharray="1"
+                strokeDashoffset="1"
+                className="world-map-route"
+                style={{ animationDelay: `${0.3 * i}s` }}
               />
             </g>
           );

@@ -58,6 +58,7 @@ export function CategoryGrid() {
                   src={cat.image}
                   alt={cat.name.en}
                   fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover object-center transition-transform duration-700 group-hover:scale-105 filter brightness-[0.88] group-hover:brightness-100"
                 />
                 {/* Bottom Dark Gradient Overlay for Text Clarity */}
@@ -114,6 +115,7 @@ export function CategoryGrid() {
               src="/images/luxury_cta_banner_bg.jpg"
               alt="Imperial Essence Luxury Wholesale Sourcing"
               fill
+              sizes="(max-width: 1280px) 100vw, 1216px"
               className="object-cover object-center transition-transform duration-1000 group-hover:scale-105 filter brightness-[0.75] contrast-[1.05]"
             />
             {/* Dark & Gold Overlay for Ultra-High Contrast */}

@@ -1,13 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ScrollRestoration } from "@/components/animations/ScrollRestoration";
 import { ScrollProgress } from "@/components/animations/ScrollProgress";
-import { InquiryModal } from "@/components/ui/InquiryModal";
 import { WhatsAppWidget } from "@/components/ui/WhatsAppWidget";
+import { useInquiryModal } from "@/context/InquiryModalContext";
+
+const InquiryModal = dynamic(
+  () => import("@/components/ui/InquiryModal").then((mod) => mod.InquiryModal),
+  { ssr: false }
+);
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
+  const { isOpen } = useInquiryModal();
+
   return (
     <>
       <ScrollRestoration />
@@ -16,7 +24,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
       <Footer />
       <WhatsAppWidget />
-      <InquiryModal />
+      {isOpen ? <InquiryModal /> : null}
     </>
   );
 }
